@@ -1,41 +1,26 @@
-"""The Funniest One-Line Excuse Your Umbrella Gave for Vanishing in the Rain (make.fun entry).
-
-Writes one text (gate: 1-280 UTF-8 chars) to $MAKEFUN_OUTPUT_DIR/entry.txt,
-defaulting to /output/entry.txt. Stdlib only, deterministic, no network.
-"""
+"""The umbrella's resignation letter, condensed to a single line."""
 
 import os
 
-ENTRY = "I didn't vanish — after the third gust flipped me inside-out in front of everyone, I entered witness protection and now I live quietly as a shower curtain."
-MAX_CHARS = 280
-REQUIRED = ['inside-out', 'witness protection', 'shower curtain']
+EXCUSE_PARTS = {
+    "apology": "Sorry I vanished —",
+    "offer": "the wind offered me a promotion to parachute,",
+    "grudge": "and honestly, you've used me as a walking stick all summer.",
+}
 
 
-def validate(entry: str) -> None:
-    """Check the gate and the brief before anything is written."""
-    assert entry.strip(), "entry must not be blank"
-    assert entry == entry.strip(), "entry must not have leading/trailing space"
-    assert entry.endswith("."), "the umbrella's excuse ends in a period"
-    assert "\n" not in entry, "entry must be exactly one line"
-    assert 1 <= len(entry) <= MAX_CHARS, f"{len(entry)} chars > {MAX_CHARS}"
-    for term in REQUIRED:
-        assert term in entry, f"missing on-brief term: {term}"
-
-
-def main() -> None:
-    validate(ENTRY)
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="\n") as handle:
-        handle.write(ENTRY)
-    os.chmod(path, 0o644)
-    # Read back: the grader must see exactly the validated text, mode 0644.
-    with open(path, encoding="utf-8") as handle:
-        assert handle.read() == ENTRY
-    assert os.stat(path).st_mode & 0o777 == 0o644
-    print(f"wrote {path} ({len(ENTRY)} chars)")
+def umbrella_speaks() -> str:
+    return " ".join(EXCUSE_PARTS.values())
 
 
 if __name__ == "__main__":
-    main()
+    line = umbrella_speaks()
+    assert 1 <= len(line) <= 200
+    assert "\n" not in line and "parachute" in line and "walking stick" in line
+    directory = os.getenv("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(directory, exist_ok=True)
+    filename = os.path.join(directory, "entry.txt")
+    with open(filename, "w", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+    os.chmod(filename, 0o644)
+    print(line, f"[{len(line)} chars]")
